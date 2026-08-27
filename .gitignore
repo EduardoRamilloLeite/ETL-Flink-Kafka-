@@ -1,0 +1,11 @@
+.env
+
+producer/.venv/
+producer/__pycache__/
+*.pyc
+
+flink-job/target/
+
+.idea/
+.vscode/
+*.iml

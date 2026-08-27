@@ -1,0 +1,44 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  flink-job:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Build and package
+        working-directory: flink-job
+        run: mvn -B package
+
+      - name: Verify dependency scopes
+        working-directory: flink-job
+        run: mvn -B dependency:tree
+
+  producer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        working-directory: producer
+        run: pip install -r requirements.txt
+
+      - name: Compile check
+        working-directory: producer
+        run: python -m py_compile producer.py
