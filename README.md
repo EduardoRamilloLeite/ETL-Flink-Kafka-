@@ -21,10 +21,14 @@ and maintains a continuously updated aggregation of total sales per category.
 
 ```mermaid
 flowchart LR
-    P["Producer<br/>(Python + Faker)"] -->|JSON| K["Kafka topic<br/>sales-transactions"]
-    K --> F["Flink job<br/>(DataStream API)"]
+    A["Producer<br/>(Python + Faker)"] -->|"produces JSON"| K["Kafka<br/>sales-transactions"]
+
+    ZK["ZooKeeper"] <-->|coordinates| K
+    CLI["Kafka CLI"] <-->|"topics / consume"| K
+
+    K -->|streams| F["Flink job<br/>(DataStream API)"]
     F -->|upsert| T[("transactions")]
-    F -->|keyBy category<br/>+ aggregate| C[("category_summary")]
+    F -->|"keyBy category<br/>+ aggregate"| C[("category_summary")]
 
     subgraph PG["PostgreSQL"]
         T
